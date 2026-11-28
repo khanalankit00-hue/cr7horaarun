@@ -705,7 +705,8 @@ function drawHUD(){
   if(p.stumble>0){
     const a=.5+.5*Math.sin(S.t*10);
     faceBadge(IMG.ghost_face,W-40,H-60,26,'#8fe6ff','#8fe6ff');
-    shadowText('Rawat dai is right behind you! Protect Your Kakgra!',W/2,128,21,'#bff3ff');
+    shadowText('Rawat dai is right behind you!', W/2, 115, 21, '#bff3ff');
+    shadowText('Protect Your Kakgra!', W/2, 140, 21, '#bff3ff');
     ctx.fillStyle=`rgba(120,225,255,${.10+.08*a})`;ctx.fillRect(0,0,W,H);
   }
 }
