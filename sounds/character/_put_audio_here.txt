@@ -1,1 +1,0 @@
-Put your character audio files (mp3/wav/ogg/m4a) in this folder, then run build.bat (Windows) or python3 build.py
