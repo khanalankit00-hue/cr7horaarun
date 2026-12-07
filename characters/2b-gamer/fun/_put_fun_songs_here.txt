@@ -1,0 +1,2 @@
+Put this streamer's fun-segment songs (mp3) in this folder, then run build.py.
+If empty, no fun segment plays for this streamer.
