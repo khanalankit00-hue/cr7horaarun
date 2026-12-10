@@ -1873,6 +1873,49 @@ function drawCredits(){
   button(W/2-166,656,160,42,'PRIVACY',()=>openLegal('privacy'),'#8fe6ff');button(W/2+6,656,160,42,'TERMS',()=>openLegal('terms'),'#8fe6ff');
   button(W/2-90,712,180,52,'BACK',toMenu,'#e8e2d4');
 }
+
+/* ---------- share-score card: a 1080x1350 picture (streamer, score, link) shared with the phone's share sheet, or downloaded ---------- */
+const GAME_URL='https://cr7horaarun.vercel.app';          // <- your game's public address (printed on the card)
+function makeShareCard(){
+  const cv=document.createElement('canvas');cv.width=1080;cv.height=1350;const g=cv.getContext('2d'),c=CH(),acc=c.accent||'#ffd23f';
+  const T=(s_,x,y,sz,col,al,wt)=>{g.fillStyle=col;g.font=`${wt||'bold'} ${sz}px system-ui, sans-serif`;g.textAlign=al||'left';g.textBaseline='middle';g.fillText(s_,x,y);};
+  const RR=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();};
+  const bg=g.createLinearGradient(0,0,1080,1350);bg.addColorStop(0,'#0d1230');bg.addColorStop(.55,'#1b1450');bg.addColorStop(1,'#3a1a5e');g.fillStyle=bg;g.fillRect(0,0,1080,1350);
+  const gl=g.createRadialGradient(800,760,40,800,760,620);gl.addColorStop(0,acc+'aa');gl.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gl;g.fillRect(0,0,1080,1350);
+  g.save();g.globalAlpha=.07;g.fillStyle='#fff';for(let i=-2;i<14;i++){g.beginPath();g.moveTo(i*110,0);g.lineTo(i*110+50,0);g.lineTo(i*110-400,1350);g.lineTo(i*110-450,1350);g.closePath();g.fill();}g.restore();
+  // streamer: full-body photo if there is one, else a big face badge
+  const fr=wornFront(c);
+  if(ok(fr)){const h=1010,w=h*fr.naturalWidth/fr.naturalHeight;g.save();g.shadowColor='rgba(0,0,0,.55)';g.shadowBlur=40;g.drawImage(fr,830-w/2,1350-h-70,w,h);g.restore();}
+  else{g.save();g.beginPath();g.arc(800,800,250,0,7);g.fillStyle=acc;g.fill();g.beginPath();g.arc(800,800,240,0,7);g.clip();if(ok(c.faceI)){const im=c.faceI,sw=im.naturalWidth,sh=Math.min(im.naturalHeight,sw);g.drawImage(im,0,im.naturalHeight*.02,sw,sh,560,560,480,480);}g.restore();}
+  // headline
+  T('NEPALI STREAMER',60,96,60,'#ffd23f');T('RUNS',60,166,96,'#ffffff');
+  T('I SCORED',64,330,44,'#ffe9a8','left','600');
+  g.save();g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=18;g.shadowOffsetY=6;T(String(S.score),58,470,210,'#ffffff');g.restore();
+  const best=S.score>=save.best&&S.score>0;
+  if(best){RR(64,580,330,66,33);g.fillStyle='#ffd23f';g.fill();T('★ NEW BEST!',229,614,36,'#241800','center');}
+  else T('BEST  '+save.best,64,614,40,'#ffd23f');
+  // stats
+  const chip=(y,lab,val)=>{RR(64,y,400,84,22);g.fillStyle='rgba(255,255,255,.12)';g.fill();T(lab,92,y+42,30,'#cfd6ff','left','600');T(val,440,y+42,40,'#fff','right');};
+  chip(690,'DISTANCE',Math.floor(S.dist/5)+' m');chip(790,'COINS','● '+S.coins);
+  // who ran
+  T('RAN AS',64,946,28,'#9fb0ff','left','600');T(c.name,64,994,56,'#fff');
+  const wo=wornOutfit(c.id);if(wo)T(wo.name,64,1040,32,acc);
+  // ghost + dare
+  g.save();g.beginPath();g.arc(120,1150,52,0,7);g.fillStyle='#8fe6ff';g.fill();g.beginPath();g.arc(120,1150,47,0,7);g.clip();if(ok(IMG.ghost_face)){const im=IMG.ghost_face,sw=im.naturalWidth;g.drawImage(im,0,im.naturalHeight*.02,sw,Math.min(im.naturalHeight,sw),73,1103,94,94);}g.restore();
+  T('Rawat dai caught me.',200,1128,36,'#bff3ff');T('Can you beat me?',200,1174,44,'#fff');
+  RR(40,1236,1000,84,42);g.fillStyle='#ffd23f';g.fill();T('PLAY FREE:  '+GAME_URL.replace(/^https?:\/\//,''),540,1278,38,'#241800','center');
+  return cv;
+}
+async function shareScore(){
+  try{
+    S.shareMsg=['Making your score card...',3,'#8fe6ff'];
+    const cv=makeShareCard(),blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(!blob)throw 0;
+    const file=new File([blob],'nepali-streamer-runs-score.png',{type:'image/png'}),txt='I scored '+S.score+' as '+CH().name+' in Nepali Streamer Runs! Can you beat me? '+GAME_URL;
+    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Nepali Streamer Runs',text:txt});S.shareMsg=['Shared!',2,'#5be38a'];return;}catch(e){if(e&&e.name==='AbortError'){S.shareMsg=null;return;}}}
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);
+    S.shareMsg=['Score card saved - post it anywhere!',2.6,'#5be38a'];
+  }catch(e){S.shareMsg=['Could not make the card',2,'#ff8a7a'];}
+}
 function drawOver(){
   ctx.fillStyle='rgba(10,14,28,.68)';ctx.fillRect(0,0,W,H);
   faceBadge(IMG.ghost_face,W/2,120,64,'#8fe6ff','#8fe6ff');
@@ -1881,9 +1924,11 @@ function drawOver(){
   text(S.score>=save.best&&S.score>0?'★ New best! ★':'Best '+save.best,W/2,386,22,'#ffd23f');
   text(Math.floor(S.dist/5)+' m   ·   ● '+S.coins+' coins',W/2,426,22,'#fff');
   text('● '+S.coins+' coins added to your bank (total '+save.coins+')',W/2,458,16,'#ffe9a8');keyChip(W/2-50,466,100);
-  button(W/2-120,490,240,64,'RUN AGAIN',startGame);
-  button(W/2-120,572,240,56,'STREAMER SHOP',()=>{S.mode='shop';S.shopMsg=null;sfx('ui');},'#8fe6ff');
-  button(W/2-120,644,240,56,'MENU',toMenu,'#e8e2d4');
+  button(W/2-120,490,240,62,'RUN AGAIN',startGame);
+  button(W/2-120,562,240,54,'SHARE SCORE',shareScore,'#5be38a');
+  button(W/2-120,626,116,50,'SHOP',()=>{S.mode='shop';S.shopMsg=null;sfx('ui');},'#8fe6ff');
+  button(W/2+4,626,116,50,'MENU',toMenu,'#e8e2d4');
+  if(S.shareMsg){S.shareMsg[1]-=1/60;if(S.shareMsg[1]<=0)S.shareMsg=null;else shadowText(S.shareMsg[0],W/2,704,17,S.shareMsg[2]);}
 }
 function drawRevive(){
   ctx.fillStyle='rgba(10,14,28,.78)';ctx.fillRect(0,0,W,H);
@@ -2005,7 +2050,7 @@ function loop(now){
   if(S.dailyPop>0){S.dailyPop-=dt;}
   update(dt);render();requestAnimationFrame(loop);
 }
-window.__g={allOutfits,buyOutfit,wearOutfit,zones:()=>zones,zoneAt,THEME:()=>THEME,GY,S,p,save,V,CHARS,applyChar,shopTap,watchAd,doRevive,declineRevive,finishRun,get obstacles(){return obstacles;},get coinsA(){return coinsA;},get picks(){return picks;},VOICES,BUF,step:dt=>update(dt),moveLane,jump,roll,startGame,speedAt,hit,ghostSay};
+window.__g={makeShareCard,allOutfits,buyOutfit,wearOutfit,zones:()=>zones,zoneAt,THEME:()=>THEME,GY,S,p,save,V,CHARS,applyChar,shopTap,watchAd,doRevive,declineRevive,finishRun,get obstacles(){return obstacles;},get coinsA(){return coinsA;},get picks(){return picks;},VOICES,BUF,step:dt=>update(dt),moveLane,jump,roll,startGame,speedAt,hit,ghostSay};
 resetGame();dailyCheck();
 requestAnimationFrame(loop);
 })();
