@@ -1,0 +1,5 @@
+ONE FOLDER PER OUTFIT:   outfits/<outfit-id>/
+    outfit.json   {"name":"HORAA ESPORTS","price":2000,"order":1}        (price in coins; sold in the shop's OUTFITS tab)
+    front.png     full-body transparent cut-out shown on the main menu (about 300 x 900)
+    look.json     (optional) 3D colours for the runner: top, pants, shoe, pocket (hex), outfit ("tee" or "jacket"), hairStyle, capColor
+An outfit can only be worn by the streamer whose folder it is in. Run  python3 build.py  after adding one.
